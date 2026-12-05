@@ -1,0 +1,13 @@
+name: Local stack tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && docker compose up -d --build
+      - run: timeout 90 sh -c 'until curl -fsS http://localhost:15101/health; do sleep 3; done'
+      - run: docker compose exec -T api npm run test:capstone
+      - run: docker compose exec -T ai pytest -q
+      - if: always()
+        run: docker compose logs

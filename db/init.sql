@@ -1,0 +1,12 @@
+CREATE TABLE suppliers(id serial primary key,name text not null, email text not null);
+CREATE TABLE items(id serial primary key,name text not null,unit text not null,stock integer not null default 0,reserved integer not null default 0, CHECK(stock>=reserved AND reserved>=0));
+CREATE TABLE purchases(id serial primary key,supplier_id int references suppliers,item_id int references items,qty int check(qty>0),status text default 'Draft');
+CREATE TABLE bom(id serial primary key,product_id int references items,material_id int references items,qty int check(qty>0),check(product_id<>material_id),unique(product_id,material_id));
+CREATE TABLE orders(id serial primary key,product_id int references items,qty int check(qty>0),status text default 'Draft');
+CREATE TABLE reservations(order_id int references orders,item_id int references items,qty int check(qty>0),primary key(order_id,item_id));
+CREATE TABLE ledger(id serial primary key,item_id int references items,delta int not null,reference text not null,created_at timestamptz default now());
+CREATE TABLE batches(id serial primary key,order_id int unique references orders,qty int not null,status text default 'Hold');
+INSERT INTO suppliers(name,email) VALUES ('Atlas Metals','atlas@example.test'),('Vertex Components','vertex@example.test');
+INSERT INTO items(name,unit,stock) VALUES ('Steel plate','kg',500),('Bearing','pcs',240),('Industrial pump','pcs',0);
+INSERT INTO ledger(item_id,delta,reference) VALUES(1,500,'Opening'),(2,240,'Opening');
+INSERT INTO bom(product_id,material_id,qty) VALUES(3,1,4),(3,2,2);

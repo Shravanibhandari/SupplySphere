@@ -1,0 +1,6 @@
+# SupplySphere starter
+Windows: copy .env.example .env; docker compose up -d --build; docker compose ps. Open http://localhost:15100. Local demo admin@supply.local / SupplyDemo123! (change before any deployment). Other demo roles use role@supply.local, same local password. Supplier role currently has no portal access.
+Create purchase using supplier 1, item 1, qty 100; approve and receive. Create work order product 3 qty 5; reserve, produce, release, dispatch. Inventory and ledger reflect transactions. Quality release is a simplified approval, not measured inspection. MRP is a fixed reorder threshold baseline, not full demand/capacity planning.
+Run docker compose exec api npm run test:capstone and docker compose exec ai pytest -q. Test modifies demo database. Do not reset volumes unless you intend to erase data.
+Architecture: browser -> Express -> PostgreSQL; Express -> FastAPI planning. Redis is provisioned but unused. PostgreSQL owns business state. Conditional updates and row locks inside transactions prevent over-reservation. Reservations retain material links; no lot-level raw material traceability yet.
+See docs/assessment.md for gaps. Local demo only; do not expose to internet. No cloud deployment performed.

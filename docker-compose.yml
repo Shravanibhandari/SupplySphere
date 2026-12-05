@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: supply, POSTGRES_PASSWORD: '${DB_PASSWORD}', POSTGRES_DB: supply}
+    ports: ['127.0.0.1:5475:5432']
+    volumes: [pgdata:/var/lib/postgresql/data, './db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro']
+    healthcheck: {test: ['CMD-SHELL','pg_isready -U supply'], interval: 5s, timeout: 3s, retries: 20}
+  redis:
+    image: redis:7-alpine
+    ports: ['127.0.0.1:6395:6379']
+  ai:
+    build: ./ai
+    ports: ['127.0.0.1:15102:8000']
+  api:
+    build: ./api
+    environment: {DATABASE_URL: 'postgres://supply:${DB_PASSWORD}@db:5432/supply', JWT_SECRET: '${JWT_SECRET}', DEMO_PASSWORD: '${DEMO_PASSWORD}', WEB_ORIGIN: 'http://localhost:15100'}
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ['127.0.0.1:15101:4000']
+  web:
+    build: ./web
+    ports: ['127.0.0.1:15100:3000']
+volumes:
+  pgdata:
